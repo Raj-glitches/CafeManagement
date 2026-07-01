@@ -66,6 +66,12 @@ const generateBill = async (req, res) => {
   try {
     const { orderId, paymentMethod } = req.body;
 
+    // Only generate bill for non-Stripe flows (Stripe confirmation generates bill)
+    if (paymentMethod === 'Stripe') {
+      return res.status(400).json({ message: 'Stripe billing flow uses /api/payment/confirm' });
+    }
+
+
     if (!orderId) {
       return res.status(400).json({ message: 'Please provide order ID' });
     }

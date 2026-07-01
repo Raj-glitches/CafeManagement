@@ -5,13 +5,17 @@ const fetchAPI = async (endpoint, options = {}) => {
   const token = localStorage.getItem('token');
   
   const config = {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...options.headers,
-    },
-  };
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...(token && { Authorization: `Bearer ${token}` }),
+    ...options.headers,
+  },
+  body:
+    options.body && typeof options.body !== 'string'
+      ? JSON.stringify(options.body)
+      : options.body,
+};
 
   const response = await fetch(`${API_URL}${endpoint}`, config);
   const data = await response.json();
@@ -127,6 +131,50 @@ export const billAPI = {
     method: 'POST',
     body: JSON.stringify(billData),
   }),
+};
+
+// Payment API
+export const paymentAPI = {
+  createPaymentIntent: (orderId, amount) =>
+    fetchAPI('/payment-stripe/create-payment-intent', {
+      method: 'POST',
+      body: {
+        orderId,
+        amount,
+        currency: 'inr'
+      }
+    }),
+
+  confirmPayment: (orderId, paymentIntentId) =>
+    fetchAPI('/payment-stripe/confirm', {
+      method: 'POST',
+      body: {
+        orderId,
+        paymentIntentId
+      }
+    }),
+
+  getPaymentStatus: (orderId) =>
+    fetchAPI(`/payment-stripe/status/${orderId}`),
+
+  getPayment: (orderId) =>
+    fetchAPI(`/payment-stripe/${orderId}`),
+
+  retryPayment: (orderId) =>
+    fetchAPI('/payment-stripe/create-payment-intent', {
+      method: 'POST',
+      body: {
+        orderId
+      }
+    }),
+
+  refundPayment: (paymentIntentId) =>
+    fetchAPI('/payment-stripe/refund', {
+      method: 'POST',
+      body: {
+        paymentIntentId
+      }
+    })
 };
 
 export default fetchAPI;

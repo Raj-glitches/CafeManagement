@@ -17,6 +17,8 @@ const menuRoutes = require('./routes/menuRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const inventoryRoutes = require('./routes/inventoryRoutes');
 const billRoutes = require('./routes/billRoutes');
+const paymentStripeRoutes = require('./routes/paymentStripeRoutes');
+
 
 // Route middleware
 app.use('/api/auth', authRoutes);
@@ -24,6 +26,8 @@ app.use('/api/menu', menuRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/bills', billRoutes);
+app.use('/api/payment-stripe', paymentStripeRoutes);
+
 
 // Health check route
 app.get('/api/health', (req, res) => {

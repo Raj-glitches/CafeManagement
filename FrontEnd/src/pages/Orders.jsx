@@ -1,5 +1,11 @@
 import { useState, useEffect } from 'react';
-import { orderAPI, menuAPI, billAPI } from '../services/api';
+import { useNavigate } from 'react-router-dom';
+import {
+  orderAPI,
+  menuAPI,
+  billAPI,
+  paymentAPI
+} from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import './Orders.css';
 
@@ -12,18 +18,44 @@ const Orders = () => {
   const [showBillModal, setShowBillModal] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [cart, setCart] = useState([]);
+
   const { isAdmin } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchOrders();
     fetchMenuItems();
   }, [statusFilter]);
 
+  useEffect(() => {
+    const refreshOrders = () => {
+      fetchOrders();
+    };
+
+    window.addEventListener('focus', refreshOrders);
+
+    return () => {
+      window.removeEventListener('focus', refreshOrders);
+    };
+  }, []);
+
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const status = statusFilter === 'All' ? '' : statusFilter;
+
+      const status =
+        statusFilter === 'All'
+          ? ''
+          : statusFilter;
+
       const data = await orderAPI.getAll(status);
+
+      data.sort(
+        (a, b) =>
+          new Date(b.createdAt) -
+          new Date(a.createdAt)
+      );
+
       setOrders(data);
     } catch (error) {
       console.error('Error fetching orders:', error);
@@ -35,7 +67,10 @@ const Orders = () => {
   const fetchMenuItems = async () => {
     try {
       const data = await menuAPI.getAll();
-      setMenuItems(data.filter(item => item.available));
+
+      setMenuItems(
+        data.filter(item => item.available)
+      );
     } catch (error) {
       console.error('Error fetching menu items:', error);
     }
@@ -43,8 +78,9 @@ const Orders = () => {
 
   const handleCreateOrder = async (e) => {
     e.preventDefault();
+
     if (cart.length === 0) {
-      alert('Please add items to the order');
+      alert('Please add items to the order.');
       return;
     }
 
@@ -58,10 +94,15 @@ const Orders = () => {
         })),
         paymentMethod: 'Cash'
       };
+
       await orderAPI.create(orderData);
-      setShowNewOrderModal(false);
+
       setCart([]);
+      setShowNewOrderModal(false);
+
       fetchOrders();
+
+      alert('Order created successfully.');
     } catch (error) {
       alert(error.message);
     }
@@ -70,6 +111,7 @@ const Orders = () => {
   const handleUpdateStatus = async (orderId, status) => {
     try {
       await orderAPI.updateStatus(orderId, { status });
+
       fetchOrders();
     } catch (error) {
       alert(error.message);
@@ -78,63 +120,131 @@ const Orders = () => {
 
   const handleGenerateBill = async (order) => {
     try {
-      await billAPI.generate({ orderId: order._id });
+
+      if (order.paymentStatus !== 'Paid') {
+        alert('Please complete payment before generating the bill.');
+        return;
+      }
+
+      await billAPI.generate({
+        orderId: order._id
+      });
+
+      alert('Bill generated successfully.');
+
       setShowBillModal(false);
+
       fetchOrders();
-      alert('Bill generated successfully!');
+
     } catch (error) {
       alert(error.message);
     }
   };
 
+  const handleStripePayment = async () => {
+
+    if (!selectedOrder) return;
+
+    if (selectedOrder.paymentStatus === 'Paid') {
+      alert('This order has already been paid.');
+      return;
+    }
+
+    setShowBillModal(false);
+
+    navigate(`/payment/${selectedOrder._id}`);
+  };
+
   const addToCart = (item) => {
-    const existing = cart.find(c => c._id === item._id);
+    const existing = cart.find(
+      c => c._id === item._id
+    );
+
     if (existing) {
-      setCart(cart.map(c => 
-        c._id === item._id ? { ...c, quantity: c.quantity + 1 } : c
-      ));
+      setCart(
+        cart.map(c =>
+          c._id === item._id
+            ? {
+              ...c,
+              quantity: c.quantity + 1
+            }
+            : c
+        )
+      );
     } else {
-      setCart([...cart, { ...item, quantity: 1 }]);
+      setCart([
+        ...cart,
+        {
+          ...item,
+          quantity: 1
+        }
+      ]);
     }
   };
 
   const removeFromCart = (itemId) => {
-    setCart(cart.filter(c => c._id !== itemId));
+    setCart(
+      cart.filter(
+        c => c._id !== itemId
+      )
+    );
   };
 
-  const updateCartQuantity = (itemId, quantity) => {
+  const updateCartQuantity = (
+    itemId,
+    quantity
+  ) => {
     if (quantity <= 0) {
       removeFromCart(itemId);
-    } else {
-      setCart(cart.map(c => c._id === itemId ? { ...c, quantity } : c));
+      return;
     }
+
+    setCart(
+      cart.map(c =>
+        c._id === itemId
+          ? {
+            ...c,
+            quantity
+          }
+          : c
+      )
+    );
   };
 
-  const getCartTotal = () => {
-    return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  };
+  const getCartTotal = () =>
+    cart.reduce(
+      (sum, item) =>
+        sum + item.price * item.quantity,
+      0
+    );
 
-  const getCartTax = () => {
-    return Math.round(getCartTotal() * 0.1);
-  };
+  const getCartTax = () =>
+    Math.round(getCartTotal() * 0.1);
 
-  const getCartGrandTotal = () => {
-    return getCartTotal() + getCartTax();
-  };
+  const getCartGrandTotal = () =>
+    getCartTotal() + getCartTax();
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Pending': return 'status-pending';
-      case 'Preparing': return 'status-preparing';
-      case 'Completed': return 'status-completed';
-      case 'Cancelled': return 'status-cancelled';
-      default: return '';
+      case 'Pending':
+        return 'status-pending';
+
+      case 'Preparing':
+        return 'status-preparing';
+
+      case 'Completed':
+        return 'status-completed';
+
+      case 'Cancelled':
+        return 'status-cancelled';
+
+      default:
+        return '';
     }
   };
 
-  const formatDate = (date) => {
-    return new Date(date).toLocaleString();
-  };
+  const formatDate = (date) =>
+    new Date(date).toLocaleString();
 
   return (
     <div className="orders-page">
@@ -186,41 +296,53 @@ const Orders = () => {
                     <span>{formatDate(order.createdAt)}</span>
                   </div>
                   <div className="order-actions">
-                    {order.status === 'Pending' && (
-                      <button 
+
+                    {order.status === "Pending" && (
+                      <button
                         className="start-btn"
-                        onClick={() => handleUpdateStatus(order._id, 'Preparing')}
+                        onClick={() =>
+                          handleUpdateStatus(order._id, "Preparing")
+                        }
                       >
                         Start Preparing
                       </button>
                     )}
-                    {order.status === 'Preparing' && (
-                      <button 
+
+                    {order.status === "Preparing" && (
+                      <button
                         className="complete-btn"
-                        onClick={() => handleUpdateStatus(order._id, 'Completed')}
+                        onClick={() =>
+                          handleUpdateStatus(order._id, "Completed")
+                        }
                       >
                         Mark Completed
                       </button>
                     )}
-                    {order.paymentStatus !== 'Paid' && order.status !== 'Cancelled' && (
-                      <button 
+
+                    {order.status !== "Cancelled" && (
+                      <button
                         className="bill-btn"
                         onClick={() => {
                           setSelectedOrder(order);
                           setShowBillModal(true);
                         }}
                       >
-                        Generate Bill
+                        View Payment
                       </button>
                     )}
-                    {(isAdmin() || order.status === 'Pending') && order.status !== 'Completed' && (
-                      <button 
-                        className="cancel-btn"
-                        onClick={() => handleUpdateStatus(order._id, 'Cancelled')}
-                      >
-                        Cancel
-                      </button>
-                    )}
+
+                    {(isAdmin() || order.status === "Pending") &&
+                      order.status !== "Completed" && (
+                        <button
+                          className="cancel-btn"
+                          onClick={() =>
+                            handleUpdateStatus(order._id, "Cancelled")
+                          }
+                        >
+                          Cancel
+                        </button>
+                      )}
+
                   </div>
                 </div>
               </div>
@@ -239,8 +361,8 @@ const Orders = () => {
                 <h3>Menu Items</h3>
                 <div className="menu-items-grid">
                   {menuItems.map(item => (
-                    <div 
-                      key={item._id} 
+                    <div
+                      key={item._id}
                       className="menu-item-btn"
                       onClick={() => addToCart(item)}
                     >
@@ -296,31 +418,142 @@ const Orders = () => {
         </div>
       )}
 
-      {/* Bill Generation Modal */}
+      {/* Bill Modal */}
+
       {showBillModal && selectedOrder && (
-        <div className="modal-overlay" onClick={() => setShowBillModal(false)}>
-          <div className="modal" onClick={e => e.stopPropagation()}>
-            <h2>Generate Bill</h2>
+
+        <div
+          className="modal-overlay"
+          onClick={() => setShowBillModal(false)}
+        >
+
+          <div
+            className="modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+
+            <h2>Order Payment</h2>
+
             <div className="bill-preview">
-              <p><strong>Order:</strong> {selectedOrder.orderNumber}</p>
-              <p><strong>Items:</strong></p>
+
+              <p>
+                <strong>Order :</strong>
+                {" "}
+                {selectedOrder.orderNumber}
+              </p>
+
+              <p>
+                <strong>Status :</strong>
+                {" "}
+                {selectedOrder.status}
+              </p>
+
+              <p>
+                <strong>Payment :</strong>
+                {" "}
+                <span
+                  style={{
+                    color:
+                      selectedOrder.paymentStatus === "Paid"
+                        ? "green"
+                        : "red"
+                  }}
+                >
+                  {selectedOrder.paymentStatus}
+                </span>
+              </p>
+
+              <hr />
+
               <ul>
+
                 {selectedOrder.items.map((item, index) => (
-                  <li key={index}>{item.quantity}x {item.name} - ₹{item.price * item.quantity}</li>
+
+                  <li key={index}>
+
+                    {item.quantity} × {item.name}
+
+                    <span style={{ float: "right" }}>
+
+                      ₹{item.quantity * item.price}
+
+                    </span>
+
+                  </li>
+
                 ))}
+
               </ul>
-              <p><strong>Subtotal:</strong> ₹{selectedOrder.subtotal}</p>
-              <p><strong>Tax:</strong> ₹{selectedOrder.tax}</p>
-              <p><strong>Total:</strong> ₹{selectedOrder.total}</p>
+
+              <hr />
+
+              <p>
+
+                <strong>Subtotal :</strong>
+
+                ₹{selectedOrder.subtotal}
+
+              </p>
+
+              <p>
+
+                <strong>Tax :</strong>
+
+                ₹{selectedOrder.tax}
+
+              </p>
+
+              <h3>
+
+                Total :
+
+                ₹{selectedOrder.total}
+
+              </h3>
+
             </div>
+
             <div className="modal-actions">
-              <button className="cancel-btn" onClick={() => setShowBillModal(false)}>Cancel</button>
-              <button className="submit-btn" onClick={() => handleGenerateBill(selectedOrder)}>
-                Generate & Pay
+
+              <button
+                className="cancel-btn"
+                onClick={() => setShowBillModal(false)}
+              >
+                Close
               </button>
+
+              {selectedOrder.paymentStatus !== "Paid" ? (
+
+                <button
+                  className="submit-btn bg-blue-600"
+                  onClick={handleStripePayment}
+                >
+
+                  Pay with Stripe
+
+                </button>
+
+              ) : (
+
+                <button
+                  className="submit-btn"
+                  onClick={() =>
+                    handleGenerateBill(selectedOrder)
+                  }
+                >
+
+                  Generate Bill
+
+                </button>
+
+              )}
+
             </div>
+
           </div>
+
         </div>
+
       )}
     </div>
   );

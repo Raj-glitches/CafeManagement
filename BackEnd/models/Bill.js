@@ -53,15 +53,25 @@ const billSchema = new mongoose.Schema({
   },
   paymentMethod: {
     type: String,
-    enum: ['Cash', 'UPI', 'Card'],
+    enum: ['Cash', 'UPI', 'Card', 'Stripe'],
     required: true
   },
   paymentStatus: {
     type: String,
-    enum: ['Pending', 'Paid'],
+    enum: ['Pending', 'Paid', 'Failed', 'Refunded'],
     default: 'Paid'
   },
+  transactionId: {
+    type: String
+  },
+  receiptUrl: {
+    type: String
+  },
+  paidAt: {
+    type: Date
+  },
   generatedAt: {
+
     type: Date,
     default: Date.now
   },

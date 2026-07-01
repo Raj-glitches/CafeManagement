@@ -7,7 +7,11 @@ import Menu from './pages/Menu';
 import Orders from './pages/Orders';
 import Inventory from './pages/Inventory';
 import Billing from './pages/Billing';
+import PaymentPage from './pages/PaymentPage';
+import PaymentSuccess from './pages/PaymentSuccess';
+import PaymentFailed from './pages/PaymentFailed';
 import './App.css';
+
 
 // Protected Route Component
 const ProtectedRoute = ({ children, adminOnly = false }) => {
@@ -34,47 +38,60 @@ function App() {
       <Router>
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route 
-            path="/dashboard" 
+          <Route
+            path="/dashboard"
             element={
               <ProtectedRoute>
                 <Dashboard />
               </ProtectedRoute>
-            } 
+            }
           />
-          <Route 
-            path="/menu" 
+          <Route
+            path="/menu"
             element={
               <ProtectedRoute>
                 <Menu />
               </ProtectedRoute>
-            } 
+            }
           />
-          <Route 
-            path="/orders" 
+          <Route
+            path="/orders"
             element={
               <ProtectedRoute>
                 <Orders />
               </ProtectedRoute>
-            } 
+            }
           />
-          <Route 
-            path="/inventory" 
+          <Route
+            path="/inventory"
             element={
               <ProtectedRoute adminOnly>
                 <Inventory />
               </ProtectedRoute>
-            } 
+            }
           />
-          <Route 
-            path="/billing" 
+          <Route
+            path="/billing"
             element={
               <ProtectedRoute>
                 <Billing />
               </ProtectedRoute>
-            } 
+            }
           />
+          <Route
+            path="/payment/:orderId"
+            element={
+              <ProtectedRoute>
+                <PaymentPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="/payment-success" element={<PaymentSuccess />} />
+          <Route path="/payment-failed" element={<PaymentFailed />} />
+
           <Route path="/" element={<Navigate to="/login" />} />
+
           <Route path="*" element={<Navigate to="/login" />} />
         </Routes>
       </Router>

@@ -46,14 +46,24 @@ const orderSchema = new mongoose.Schema({
   },
   paymentMethod: {
     type: String,
-    enum: ['Cash', 'UPI', 'Card'],
+    enum: ['Cash', 'UPI', 'Card', 'Stripe'],
     default: 'Cash'
   },
   paymentStatus: {
     type: String,
-    enum: ['Pending', 'Paid'],
+    enum: ['Pending', 'Paid', 'Failed', 'Refunded'],
     default: 'Pending'
   },
+  transactionId: {
+    type: String
+  },
+  paymentIntentId: {
+    type: String
+  },
+  paidAt: {
+    type: Date
+  },
+
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',

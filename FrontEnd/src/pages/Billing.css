@@ -1,0 +1,123 @@
+.billing-page {
+  padding: 2rem;
+}
+
+.billing-header h1 {
+  color: #333;
+  margin-bottom: 2rem;
+}
+
+.bills-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.bill-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+
+.bill-card:hover {
+  transform: translateY(-4px);
+}
+
+.bill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.bill-number {
+  font-weight: 700;
+  color: #333;
+}
+
+.payment-status {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.payment-status.paid {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.payment-status.pending {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.bill-details {
+  margin-bottom: 1rem;
+}
+
+.bill-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.25rem 0;
+  color: #666;
+  font-size: 0.875rem;
+}
+
+.bill-items {
+  border-top: 1px solid #eee;
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+
+.bill-items h4 {
+  margin: 0 0 0.75rem 0;
+  color: #333;
+}
+
+.bill-item-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.375rem 0;
+  color: #666;
+  font-size: 0.875rem;
+}
+
+.bill-totals {
+  border-top: 1px solid #eee;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.25rem 0;
+}
+
+.total-row.grand {
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: #10b981;
+}
+
+.bill-footer {
+  border-top: 1px solid #eee;
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+
+.bill-total {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #10b981;
+}
+
+.no-bills, .loading {
+  text-align: center;
+  padding: 3rem;
+  color: #666;
+}

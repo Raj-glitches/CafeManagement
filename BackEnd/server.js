@@ -6,6 +6,9 @@ const connectDB = require('./config/db');
 dotenv.config();
 
 const app = express();
+const dns = require('node:dns')
+
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 // Middleware
 app.use(cors());

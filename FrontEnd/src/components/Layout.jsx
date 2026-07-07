@@ -24,7 +24,7 @@ const Layout = ({ children }) => {
     <div className="layout">
       <aside className="sidebar">
         <div className="sidebar-header">
-          <h2>☕ Rakshi Cafe</h2>
+          <h2>☕   Cafe</h2>
         </div>
         
         <nav className="sidebar-nav">

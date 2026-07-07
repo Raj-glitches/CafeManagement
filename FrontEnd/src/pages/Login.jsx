@@ -84,7 +84,7 @@ const Login = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center p-5 relative overflow-hidden">
       <div className="w-full max-w-md bg-white/95 backdrop-blur-xl p-10 rounded-3xl shadow-2xl border border-white/20 hover:-translate-y-1 hover:shadow-3xl transition-all duration-300 rounded-3xl">
         <div className="text-center mb-8">
-          <h1 className="text-6xl font-black bg-gradient-to-r from-cafe-gold-500 via-cafe-gold-600 to-cafe-gold-700 bg-clip-text text-transparent mb-2 leading-tight [before:content-☕ before:mr-2 before:text-5xl before:inline-block]">Rakshi Cafe</h1>
+          <h1 className="text-6xl font-black bg-gradient-to-r from-cafe-gold-500 via-cafe-gold-600 to-cafe-gold-700 bg-clip-text text-transparent mb-2 leading-tight [before:content-☕ before:mr-2 before:text-5xl before:inline-block]">  Cafe</h1>
           <p className="text-gray-500 text-lg font-medium mb-8">Cafe Management System</p>
           <div className="[mode-toggle]:relative [mode-toggle]:mb-8 [mode-toggle]:bg-white/80 [mode-toggle]:rounded-2xl [mode-toggle]:overflow-hidden [mode-toggle]:shadow-2xl [mode-toggle]:backdrop-blur-2xl [mode-toggle]:border [mode-toggle]:border-white/20">
             <button

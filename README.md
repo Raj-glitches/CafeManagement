@@ -1,4 +1,4 @@
-# ☕ Rakshi Cafe Management System
+# ☕   Cafe Management System
 
 A full-stack cafe management system built with the MERN stack (MongoDB, Express.js, React.js, Node.js).
 
@@ -46,7 +46,7 @@ A full-stack cafe management system built with the MERN stack (MongoDB, Express.
 ## 📁 Project Structure
 
 ```
-Rakshi(cfeMS)/
+ (cfeMS)/
 ├── BackEnd/
 │   ├── config/
 │   │   └── db.js           # MongoDB connection
@@ -112,7 +112,7 @@ Rakshi(cfeMS)/
 
 ```
 bash
-cd Rakshi\(cfeMS\)
+cd  \(cfeMS\)
 ```
 
 #### 2. Install Backend Dependencies
@@ -135,7 +135,7 @@ cp .env.example .env
 Edit `.env` file
 ``` 
 PORT=5000
-MONGODB_URI=mongodb://localhost:27017/rakshi-cafe
+MONGODB_URI=mongodb://localhost:27017/ -cafe
 JWT_SECRET=your-super-secret-jwt-key-change-this
 ```
 
